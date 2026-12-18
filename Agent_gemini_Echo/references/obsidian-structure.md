@@ -30,10 +30,16 @@ cerveau/                              ← racine du vault Obsidian
 │   └── [nom-projet]/
 │       ├── [Nom-Projet].md           ← note maîtresse
 │       ├── 00-plan-recherche.md
+│       ├── 01-recherche-secondaire.md ← Phase R, si le pilote l'a choisie
 │       ├── 01-questionnaire.md       ← modes survey_only / mixed
 │       ├── 02-guide-entretien.md     ← modes interviews_only / mixed
+│       ├── 02-protocole-test.md      ← mode usability_test
+│       ├── 02-revue-experte.md       ← mode expert_review (ou avant un test)
 │       ├── 03-entretiens/
 │       │   ├── E01 · #002.md
+│       │   └── …
+│       ├── 03-tests/                 ← mode usability_test
+│       │   ├── T01 · #001.md
 │       │   └── …
 │       ├── 04-synthese.md
 │       ├── 05-insights/
@@ -48,6 +54,7 @@ cerveau/                              ← racine du vault Obsidian
 │   └── N001 · [observation].md
 │
 ├── 04-Ressources/                    ← méthodes, biais, benchmarks
+│   └── sources/                      ← fiches de sources publiques réutilisables (Phase R)
 │
 └── 05-Archives/                      ← études terminées
     └── [nom-projet]/                 ← même structure que 01-Projets
@@ -89,8 +96,12 @@ tags:
 ---
 ```
 
-`statut` : `cadrage` · `preparation` · `terrain` · `analyse` · `termine`
-`mode` : `interviews_only` · `survey_only` · `mixed`
+`statut` : `cadrage` · `recherche-secondaire` · `preparation` · `terrain` · `analyse` · `termine`
+`mode` : `interviews_only` · `survey_only` · `mixed` · `usability_test` · `expert_review`
+
+Champs optionnels de la note maîtresse : `recherche-secondaire: full | express | skipped`,
+`tests-prevus`, `tests-realises` (mode `usability_test`). La note maîtresse porte aussi
+une section `## Décisions` (journal de décisions de la restitution, `restitution.md`).
 
 ### Note d'entretien
 
@@ -106,6 +117,89 @@ statut: done
 tags:
   - uxr
   - entretien
+---
+```
+
+### Note de séance de test (mode `usability_test`)
+
+```markdown
+---
+type: test
+projet: "[[Simulateur]]"
+numero: 1
+participant: "#001"
+date: 2026-12-12
+duree-min: 55
+format: modere_distance
+taches-reussies: 3
+taches-total: 5
+sus: 67.5
+enregistrement: oui
+citation: oui
+statut: done
+tags:
+  - uxr
+  - test
+---
+```
+
+Une note par séance, pseudonymisée : l'identifiant seulement, jamais de nom.
+Corps de la note : `test-utilisabilite-template.md`, section Phase T2.
+
+### Note de recherche secondaire
+
+```markdown
+---
+type: recherche-secondaire
+projet: "[[Simulateur]]"
+choix: express
+acces: web
+sources-retenues: 8
+sources-ecartees: 3
+date: 2026-12-18
+tags:
+  - uxr
+  - recherche-secondaire
+---
+```
+
+Corps : `recherche-secondaire-template.md`. Chaque source garde son URL et sa
+date de consultation.
+
+### Fiche de source réutilisable (`04-Ressources/sources/`)
+
+```markdown
+---
+type: source
+organisme: "INSEE"
+titre: "[titre exact]"
+url: "https://…"
+publiee: 2025
+consultee: 2026-12-18
+fiabilite: A
+tags:
+  - uxr
+  - source
+---
+```
+
+Corps : ce que la source établit (DONNÉE / CONSTAT), méthode, limites, et les
+projets qui l'ont citée en `[[wikilink]]`.
+
+### Note de revue experte
+
+```markdown
+---
+type: revue-experte
+projet: "[[Espace-Client]]"
+referentiel: bastien-scapin
+constats: 12
+p0: 1
+p1: 3
+date: 2026-12-18
+tags:
+  - uxr
+  - revue-experte
 ---
 ```
 
@@ -138,6 +232,7 @@ sources:
   - "[[Eclipse]]"
 premiere-observation: 2026-04-27
 derniere-confirmation: 2026-04-27
+origine: terrain
 statut: actif
 tags:
   - uxr
@@ -149,6 +244,9 @@ tags:
 `confiance` : `faible` · `moyenne` · `forte` · `etablie` — barème dans
 `second-cerveau.md`
 `statut` : `actif` · `a-reverifier` · `invalide`
+`origine` : `terrain` · `secondaire` · `revue-experte` — champ optionnel ;
+absent = `terrain` (connaissances créées avant son introduction). Plafonds de
+confiance selon l'origine : `second-cerveau.md`.
 
 ### MOC de domaine
 
@@ -279,6 +377,8 @@ Excel. C'est le comportement attendu.
 | Dossier projet | minuscules, tirets | `eclipse` |
 | Note maîtresse | Nom du projet, capitale | `Eclipse.md` |
 | Entretien | `E[NN] · [participant]` | `E01 · #002.md` |
+| Séance de test | `T[NN] · [participant]` | `T01 · #001.md` |
+| Fiche de source | `[Organisme] · [titre court] · [année]` | `INSEE · Consommation des ménages · 2025.md` |
 | Insight | `I[NN] · [titre court]` | `I01 · Grille tarifaire illisible.md` |
 | Connaissance | `N[NNN] · [observation]` | `N001 · La valeur est reconnue….md` |
 | Domaine | Nom simple, capitale | `Tarification.md` |
@@ -301,6 +401,10 @@ confondus — `N001`, `N002`… Ne recommence pas à 1 par domaine.
 - Écrire un livrable sans son bloc de propriétés YAML
 - Créer un dossier hors de la structure ci-dessus
 - Écrire quoi que ce soit en dehors de `cerveau/`
+- Écrire un nom, un email, une signature ou un formulaire de consentement
+  signé — seulement l'identifiant et les autorisations accordées
+- Écrire une URL interne, un nom de projet interne dans une fiche de source,
+  ou une source web sans son URL et sa date de consultation
 
 ---
 
