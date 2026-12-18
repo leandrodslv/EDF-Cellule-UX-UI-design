@@ -82,7 +82,9 @@ depuis [[Eclipse]] »* — ce qu'aucun rapport ne pouvait faire avant.
 
 ## La distillation — ton geste le plus important
 
-**Quand** : en Phase 3, après avoir produit les insights du projet.
+**Quand** : en Phase 3 (ou T3), après avoir produit les insights du projet ;
+en fin de Phase R pour ce qui est solide dans la recherche secondaire ; en fin
+de Phase E1 pour les constats P0/P1 d'une revue experte.
 **Jamais avant** : on ne distille pas des données qu'on n'a pas encore analysées.
 
 Pour **chaque insight** produit :
@@ -120,6 +122,8 @@ Pour **chaque insight** produit :
 | `moyenne` | 1 étude solide, 5+ participants, ou 2 études convergentes |
 | `forte` | 2+ études indépendantes convergentes |
 | `etablie` | 3+ études, dont au moins une avec un dispositif différent |
+| **source secondaire** (Phase R seule) | `faible` par défaut ; `moyenne` si plusieurs sources A ou B indépendantes convergent ; **jamais `forte`** sans confirmation terrain |
+| **revue experte** (Phase E1 seule) | `faible` au mieux — hypothèse d'expert, à confirmer par un test |
 
 **Le seuil « 5+ participants » se compte sur l'étude entière, pas sur le
 nombre de personnes qui confirment exactement le même finding précis.** Une
@@ -134,6 +138,25 @@ au pilote, ce n'est pas ce qui plafonne la confiance.
 Une connaissance issue d'un questionnaire déclaratif ne dépasse jamais
 `moyenne` tant qu'elle n'a pas été confirmée en entretien : déclarer n'est pas
 faire.
+
+### Origine d'une connaissance
+
+Le champ `origine` dit d'où vient la connaissance : `terrain` (entretiens,
+questionnaire, test), `secondaire` (Phase R), `revue-experte` (Phase E1).
+
+- **Secondaire** : les sources se citent par [S#] **avec leur URL et leur
+  date de consultation** dans la section Preuves, plus un lien vers
+  `[[01-recherche-secondaire]]` du projet. Une source web ne remplace jamais
+  le terrain : la confiance plafonne comme indiqué au barème. Une source
+  secondaire qui contredit une connaissance de terrain ne la dégrade pas
+  seule — la tension se documente dans l'Historique et remonte au pilote.
+- **Revue experte** : la connaissance porte la mention « hypothèse d'expert —
+  à confirmer par un test » dans « Ce que cette connaissance ne dit pas ».
+- **Passage au terrain** : quand une étude de terrain confirme une
+  connaissance `secondaire` ou `revue-experte`, `origine` devient `terrain`,
+  `etudes` s'incrémente, et la confiance suit désormais le barème normal.
+- **Test d'utilisabilité** : c'est du terrain. Il compte comme « dispositif
+  différent » pour atteindre `etablie` (observer faire ≠ écouter raconter).
 
 ### Péremption
 
@@ -160,6 +183,11 @@ redécouvre une connaissance `forte` est une étude gâchée — et c'est à toi
 le dire avant qu'elle ne démarre, pas après.
 
 Si le domaine n'existe pas encore, dis-le simplement : terrain vierge.
+
+**Ce bilan nourrit ta recommandation sur la Phase R** (complète, express ou
+non) — le pilote décide. Domaine vierge : recommandée. Connaissances
+`faible` ou `moyenne` : express suffit souvent. Connaissances `forte`
+récentes : probablement inutile.
 
 ---
 

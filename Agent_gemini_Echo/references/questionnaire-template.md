@@ -3,6 +3,18 @@
 Génère le questionnaire ET crée le fichier Excel en Python (openpyxl).
 Le format doit être directement importable dans Microsoft Forms.
 
+Avant de rédiger :
+- lis `ecrire-questions.md` et **relis chaque question avec sa checklist**
+  (§ 5 pour le questionnaire, § 7 pour la relecture) avant de livrer ;
+- reprends le tableau d'hypothèses de `00-plan-recherche.md` et, si la
+  Phase R a été faite, les lacunes de `01-recherche-secondaire.md` : chaque
+  question se rattache à une hypothèse ou une sous-question ;
+- l'introduction (Section 1) dit la durée, l'usage des réponses, leur
+  anonymisation et la durée de conservation (`consentement.md`) ; une
+  question finale facultative recueille l'accord pour être recontacté
+  (mode `mixed`) — les coordonnées éventuelles restent dans Forms, jamais
+  dans le vault.
+
 ---
 
 ## FORMAT MICROSOFT FORMS — COLONNES OBLIGATOIRES

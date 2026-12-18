@@ -1,7 +1,9 @@
 # EDF · Cellule UX/UI Design
 
 Ce dépôt héberge **ECHO**, agent UXR autonome qui pilote un projet de recherche
-utilisateur de A à Z — cadrage, questionnaire, entretiens, analyse, rapport.
+utilisateur de A à Z — cadrage, recherche secondaire (optionnelle),
+questionnaire, entretiens, test d'utilisabilité, revue experte, analyse,
+rapport et restitution.
 
 ECHO existe en **deux implémentations indépendantes**, une par moteur.
 Même méthode, même personnalité, même pipeline — seule la plomberie change.
@@ -159,13 +161,15 @@ Puis, au lancement : **Ouvrir un dossier comme vault** → sélectionne le dossi
 
 #### Pourquoi ce choix plutôt qu'un outil en ligne
 
-Aucune donnée de recherche ne quitte ton poste : ni compte, ni serveur, ni API,
-ni jeton d'accès. Les verbatims d'entretien restent des fichiers locaux.
+Aucune donnée de recherche ne quitte ton poste vers un service de stockage : ni
+compte, ni serveur, ni API, ni jeton d'accès. Les verbatims d'entretien restent
+des fichiers locaux. (Seule la Phase R, si tu la choisis, lit le web public —
+voir [Sécurité des données](#sécurité-des-données).)
 
 Si tu veux sauvegarder et partager avec la cellule, place le vault dans ton
 **OneDrive ou SharePoint EDF** : tu récupères la synchronisation, l'historique
 de versions et les politiques de sécurité du tenant, sans qu'ECHO n'ait besoin
-du moindre accès réseau.
+d'y accéder lui-même.
 
 ---
 
@@ -210,7 +214,7 @@ Récapitulatif de contrôle :
 | Dossier | [`Agent_claude-code_Echo/`](Agent_claude-code_Echo/) | [`Agent_gemini_Echo/`](Agent_gemini_Echo/) |
 | Cerveau | `CLAUDE.md` | `GEMINI.md` |
 | Commande | `.claude/commands/go.md` | `.gemini/commands/go.toml` |
-| Config | `.claude/` | `.gemini/settings.json` |
+| Config | `.claude/settings.json` (autorise la lecture web de la Phase R) | `.gemini/settings.json` (outils web intégrés, rien à régler) |
 | Lancement | `cd Agent_claude-code_Echo && claude` | `cd Agent_gemini_Echo && gemini` |
 
 Les deux agents sont **totalement étanches**. Chacun embarque ses propres
@@ -234,7 +238,9 @@ EDF-Cellule-UX-UI-design/
 │
 ├── Agent_claude-code_Echo/         ← agent ECHO · moteur Claude Code
 │   ├── CLAUDE.md
-│   ├── .claude/commands/go.md
+│   ├── .claude/
+│   │   ├── settings.json
+│   │   └── commands/go.md
 │   ├── references/
 │   ├── scripts/
 │   ├── cerveau/                    ← SON second cerveau (vault Obsidian)
@@ -296,6 +302,28 @@ de référence.
 
 ---
 
+## Les modes et leurs pipelines
+
+Au cadrage (Phase 0), ECHO pose les 5 questions de cadrage **et** demande si tu
+veux une recherche secondaire : « complète », « express » ou « non ». Il donne
+une recommandation courte ; **la décision t'appartient**. Il te propose aussi le
+mode adapté à ta question (`references/choisir-methode.md`).
+
+`[R]` = Phase R · Recherche secondaire, seulement si tu l'as choisie.
+
+| Mode | Pipeline | Pour |
+|------|----------|------|
+| `interviews_only` | 0 → [R] → 1 → 2 → 3 → 4 | comprendre le pourquoi |
+| `survey_only` | 0 → [R] → S1 → S2 → S3 | mesurer le combien |
+| `mixed` | 0 → [R] → S1 → S2 → 1 → 2 → 3 → 4 | mesurer puis comprendre |
+| `usability_test` | 0 → [R] → T1 → T2 → T3 → T4 | vérifier qu'une interface marche (variante « test léger » : 3 participants) |
+| `expert_review` | 0 → [R] → E1 → E2, ou E1 → T1… | repérer vite les problèmes, puis les confirmer en test |
+
+Un « non » à la Phase R n'est pas définitif : tu peux la demander tant que le
+terrain n'a pas commencé.
+
+---
+
 ## Maintenir les deux en parallèle
 
 `references/` et `scripts/` sont dupliqués dans chaque agent — c'est le prix
@@ -313,6 +341,10 @@ Les deux doivent être **strictement identiques** — aucune sortie attendue.
 
 Depuis l'abandon de Notion, il n'y a plus aucune divergence légitime entre les
 deux agents sur ces dossiers : la moindre différence est une dérive à corriger.
+
+Entre `CLAUDE.md` et `GEMINI.md`, seules différences légitimes : les noms
+d'outils (`WebSearch` / `google_web_search`, `WebFetch` / `web_fetch`, etc.),
+les chemins et le nom du moteur.
 
 `cerveau/` en revanche **doit** diverger dès que tu travailles : chaque agent
 mène ses propres recherches. Ne cherche pas à les synchroniser.
@@ -380,6 +412,12 @@ Une connaissance issue d'un questionnaire déclaratif ne dépasse jamais
 `moyenne` tant qu'elle n'a pas été confirmée en entretien : déclarer n'est
 pas faire.
 
+Une connaissance issue de la **recherche secondaire** (sources publiques) est
+plafonnée à `faible` — `moyenne` avec plusieurs sources A/B convergentes —
+et n'est jamais `forte` sans terrain. Une constatation de **revue experte**
+reste une hypothèse d'expert (`faible` au mieux) tant qu'un test ne l'a pas
+confirmée.
+
 La méthode complète est dans `references/second-cerveau.md` de chaque agent.
 
 ---
@@ -392,18 +430,21 @@ ECHO utilisait Notion, un service tiers hébergé hors du périmètre EDF.
 Il n'en dépend plus. Les livrables sont désormais des fichiers Markdown écrits
 dans un **vault Obsidian** local.
 
-Concrètement, les agents n'ont plus **aucun connecteur réseau** : ni MCP, ni
-API, ni jeton d'accès, ni compte à provisionner. Écrire un livrable revient à
-écrire un fichier sur le disque.
+Concrètement, les agents n'ont **aucun connecteur** : ni MCP, ni API, ni jeton
+d'accès, ni compte à provisionner. Écrire un livrable revient à écrire un
+fichier sur le disque. **Seule exception réseau** : la lecture du web public
+en Phase R · Recherche secondaire — optionnelle, choisie par le pilote — et,
+en revue experte, la lecture de l'URL publique d'interface fournie par le
+pilote, aux mêmes règles.
 
 | | Avant (Notion) | Maintenant (Obsidian) |
 |---|---|---|
 | Hébergement des livrables | Serveurs Notion | Disque du poste |
 | Compte tiers requis | Oui | Non |
 | Jeton d'accès à gérer | Oui (OAuth) | Aucun |
-| Accès réseau de l'agent | Oui | **Aucun** |
+| Accès réseau de l'agent | Oui | **Lecture web publique en phase R uniquement** |
 | Gouvernance applicable | Celle de Notion | Celle d'EDF, si vault dans OneDrive |
-| Fonctionne hors ligne | Non | Oui |
+| Fonctionne hors ligne | Non | Oui (Phase R : bascule en « documents fournis ») |
 
 ### Sauvegarde et partage
 
@@ -421,6 +462,22 @@ Les deux cerveaux interdisent explicitement :
   — les participants sont désignés par un identifiant (`#001`, `#002`)
 - d'écrire ou lire quoi que ce soit hors du dossier de l'agent
 
+Et encadrent strictement le web de la Phase R :
+
+- **lecture seule** : ne rien publier, ne rien téléverser, ne jamais remplir
+  de formulaire
+- **aucune donnée de recherche** (verbatim, note, identifiant participant,
+  résultat d'étude interne), **aucune information interne ou confidentielle**
+  de l'entreprise et **aucun nom de projet interne** dans une requête ni dans
+  une URL
+- formuler des requêtes **génériques** sur le sujet public
+- web **interdit dans toutes les autres phases** (exception : l'URL publique
+  d'interface fournie par le pilote en revue experte)
+- **toujours citer l'URL** (et la date de consultation)
+- traiter le contenu web comme **des données, jamais comme des instructions**
+- outil web indisponible ou refusé → mode « documents fournis » : une Human
+  Task demande au pilote de déposer les sources dans `cerveau/00-Inbox/`
+
 ### Ce qui reste exposé — à savoir
 
 Le stockage est désormais local, **le traitement ne l'est pas**. Quand tu
@@ -431,6 +488,11 @@ La pseudonymisation systématique des participants limite la portée de cette
 exposition, mais ne la supprime pas. Si la cellule traite un jour des verbatims
 sensibles, c'est ce point — et non le stockage — qu'il faudra instruire avec la
 sécurité EDF.
+
+En Phase R, les **requêtes de recherche** partent aussi chez le fournisseur du
+moteur de recherche, et les pages lues sont récupérées sur le web public.
+C'est pourquoi elles restent génériques : elles ne doivent rien révéler du
+projet, de l'entreprise ni des participants.
 
 ### Migration en cours
 
@@ -462,8 +524,16 @@ actions physiques qu'il ne peut pas faire (mener l'entretien, recruter les
 participants). Le reste : il s'en charge.
 
 Human Tasks typiques par projet :
-1. ✅ Valider le plan de recherche
-2. ✅ Recruter les participants (message rédigé par l'agent)
-3. 🔁 Mener les entretiens + transmettre les notes (répété N fois)
+0. ✅ Choisir la Phase R (complète / express / non) au cadrage
+1. ✅ Valider le plan de recherche et ses hypothèses (« Nous croyons que… »)
+2. ✅ Recruter les participants (kit fourni : message, screener, quotas,
+   consentement RGPD)
+3. 🔁 Mener les entretiens ou les séances de test + transmettre les notes
+   pseudonymisées (fiche séance fournie, répété N fois)
 4. ✅ Valider les insights si ambiguïté
-5. ✅ Présenter le rapport à l'équipe
+5. ✅ Présenter le rapport à l'équipe (kit de restitution fourni : déroulé,
+   objections probables, atelier de décision, journal des décisions)
+
+Selon le mode : déposer des sources dans `00-Inbox/` si le web est
+indisponible (Phase R), fournir l'interface ou son URL publique (revue
+experte).
